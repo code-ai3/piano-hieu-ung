@@ -30,6 +30,14 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto(host,{waitUntil:'domcontentloaded'})
  await page.locator('.mx-track-side-item').first().waitFor()
+ assert.equal(await page.getByRole('button',{name:'Phát',exact:true}).isVisible(),true)
+ assert.equal(await page.getByRole('button',{name:'Dừng',exact:true}).isVisible(),true)
+ const audioTools=page.getByRole('button',{name:'Âm thanh nâng cao',exact:true})
+ assert.equal(await audioTools.getAttribute('aria-expanded'),'false')
+ await audioTools.click()
+ assert.equal(await page.getByRole('region',{name:'Audio Inspector'}).isVisible(),true)
+ await audioTools.click()
+ assert.equal(await page.getByRole('region',{name:'Audio Inspector'}).isVisible(),false)
  const project={format:'melorix-project',version:1,name:'I2 group edits QA',tempo:120,
   parts:[
    {id:3,name:'I2 Piano RH',instrument:'Piano',channel:1,enabled:true,color:'#ff954d',noteCount:0},
@@ -44,6 +52,17 @@ try{
  await page.getByRole('button',{name:'Chọn track I2 Piano RH'}).dblclick()
  await page.locator('.mx-roll').waitFor()
  const row=page.locator('.mx-roll-note')
+ const more=page.getByRole('button',{name:'Thêm công cụ',exact:true})
+ assert.equal(await more.getAttribute('aria-expanded'),'false','advanced tools start closed')
+ assert.equal(await page.getByRole('button',{name:'Kéo để sao chép'}).isVisible(),false,'copy-drag needs a selection')
+ await more.click()
+ await page.getByRole('button',{name:'Lực đánh',exact:true}).click()
+ assert.equal(await page.locator('.mx-roll-velocity-window').isVisible(),true)
+ await page.getByRole('button',{name:'Pedal',exact:true}).click()
+ assert.equal(await page.locator('.mx-roll-pedal-panel').isVisible(),true)
+ assert.equal(await page.locator('.mx-roll-velocity-window').isVisible(),false)
+ await more.click()
+ assert.equal(await page.locator('.mx-roll-pedal-panel').isVisible(),false)
  assert.equal(await row.count(),3)
  await page.getByRole('button',{name:'Chọn',exact:true}).click()
  const selectPair=async()=>{
@@ -111,7 +130,7 @@ try{
  await page.getByRole('button',{name:'Chọn track I2 Piano LH'}).dblclick()
  assert.equal(await row.count(),1,'group editing must not touch another track')
  assert.deepEqual(errors,[],'No browser errors during editor group operations')
- console.log('PASS Chromium MELORIX I.2: multiselect, group resize, copy-drag, undo/redo, arrow nudge and track isolation')
+ console.log('PASS Chromium MELORIX: toolbar disclosure, accessible transport, multiselect, group resize, copy-drag, undo/redo, arrow nudge and track isolation')
 }finally{
  try{await browser?.close()}catch{}
  server.kill('SIGTERM')

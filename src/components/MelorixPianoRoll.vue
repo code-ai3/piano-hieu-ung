@@ -89,7 +89,8 @@ const snapDivision=ref(16)
 const quantDivision=ref(16)
 const quantStrength=ref(100)
 const quantSwing=ref(0)
-const advancedPanel=ref<'none'|'quantize'|'velocity'|'scale'|'chord'>('none')
+const showMoreTools=ref(false)
+const advancedPanel=ref<'none'|'quantize'|'velocity'|'scale'|'chord'|'pedal'>('none')
 const chordRoot=ref(0)
 const chordQuality=ref<ChordQuality>('major')
 const chordOctave=ref(4)
@@ -127,6 +128,7 @@ const redoHistory=ref<MidiNoteEvent[][]>([])
 const marquee=ref<{x1:number;y1:number;x2:number;y2:number;additive:boolean}|null>(null)
 const rollRoot=ref<HTMLElement|null>(null)
 const selectionCount=computed(()=>selectedIndices.value.length)
+watch(selectionCount,count=>{if(!count)copyOnDrag.value=false})
 const auditionPitch=ref<number|null>(null)
 let auditionPointerId:number|null=null
 
@@ -304,7 +306,11 @@ function applyQuantize(){
  })
  commit(before)
 }
-function togglePanel(panel:'quantize'|'velocity'|'scale'|'chord'){
+function toggleMoreTools(){
+ showMoreTools.value=!showMoreTools.value
+ if(!showMoreTools.value){advancedPanel.value='none';velocityDrawing.value=false}
+}
+function togglePanel(panel:'quantize'|'velocity'|'scale'|'chord'|'pedal'){
  advancedPanel.value=advancedPanel.value===panel?'none':panel
  if(advancedPanel.value!=='velocity')velocityDrawing.value=false
 }
@@ -600,9 +606,6 @@ onUnmounted(()=>{cancelDrag();cancelNoteDraw();painting=null;window.removeEventL
       <span class="mx-roll-track" :style="{ color: part.color }">{{ part.name }}</span>
       <span class="mx-roll-stats">{{ draft.length }} nốt · {{ Math.round(bpm) }} BPM</span>
       <span class="mx-roll-grow"></span>
-      <label>Công cụ <select v-model="tool" :disabled="disabled">
-        <option value="draw">Vẽ nốt</option><option value="select">Chọn / Di chuyển</option><option value="erase">Xóa nốt</option>
-      </select></label>
       <label>Snap <select v-model.number="snapDivision">
         <option :value="0">Tắt</option><option :value="4">1/4</option><option :value="8">1/8</option>
         <option :value="16">1/16</option><option :value="32">1/32</option>
@@ -630,25 +633,33 @@ onUnmounted(()=>{cancelDrag();cancelNoteDraw();painting=null;window.removeEventL
        <button type="button" class="mx-roll-tool" :class="{ 'mx-roll-tool-active': tool==='erase' }"
          :aria-pressed="tool==='erase'" title="Xóa: bấm vào nốt để xóa (Ctrl+Z hoàn tác)"
          :disabled="disabled" @click="tool='erase'"><i class="fas fa-eraser"></i> Xóa</button>
-       <span class="mx-roll-separator"></span>
-      <button type="button" title="Chọn tất cả · Ctrl+A" aria-label="Chọn tất cả" :disabled="disabled || !draft.length" @click="setSelection(draft.map((_,i)=>i))"><i class="fas fa-object-group"></i></button>
-      <button type="button" title="Sao chép · Ctrl+C" aria-label="Sao chép" :disabled="disabled || !selectionCount" @click="copySelection"><i class="fas fa-copy"></i></button>
-      <button type="button" title="Dán · Ctrl+V" aria-label="Dán" :disabled="disabled || !clipboard.length" @click="pasteSelection()"><i class="fas fa-paste"></i></button>
-      <button type="button" title="Nhân đôi · Ctrl+D" aria-label="Nhân đôi" :disabled="disabled || !selectionCount" @click="duplicateSelection"><i class="fas fa-clone"></i></button>
+      <button type="button" title="Hoàn tác · Ctrl+Z" aria-label="Hoàn tác" :disabled="disabled || !undoHistory.length" @click="undoEdit"><i class="fas fa-undo" aria-hidden="true"></i> Hoàn tác</button>
+      <button type="button" title="Làm lại · Ctrl+Y" aria-label="Làm lại" :disabled="disabled || !redoHistory.length" @click="redoEdit"><i class="fas fa-redo" aria-hidden="true"></i></button>
+      <span class="mx-roll-grow"></span>
+      <button type="button" class="mx-roll-more" :class="{ 'mx-roll-panel-active': showMoreTools }"
+        :aria-expanded="showMoreTools" aria-controls="mx-roll-more-tools" @click="toggleMoreTools">
+        <i class="fas fa-ellipsis-h" aria-hidden="true"></i> Thêm công cụ
+      </button>
+    </div>
+    <div v-if="selectionCount" class="mx-roll-editbar mx-roll-editbar-compact mx-roll-secondary" role="group" aria-label="Thao tác với nốt đã chọn">
+      <button type="button" title="Nhân đôi · Ctrl+D" aria-label="Nhân đôi" :disabled="disabled" @click="duplicateSelection"><i class="fas fa-clone" aria-hidden="true"></i> Nhân đôi</button>
       <button type="button" class="mx-roll-copy-drag" :class="{ 'mx-roll-panel-active': copyOnDrag }"
         :aria-pressed="copyOnDrag" aria-label="Kéo để sao chép"
         :disabled="disabled" title="Bật/tắt sao chép khi kéo nốt (không cần giữ Alt)" @click="copyOnDrag=!copyOnDrag">
-        <i class="fas fa-copy"></i> Kéo sao chép
+        <i class="fas fa-copy" aria-hidden="true"></i> Kéo sao chép
       </button>
-      <button type="button" title="Xóa · Delete" aria-label="Xóa nốt đã chọn" :disabled="disabled || !selectionCount" @click="removeSelected"><i class="fas fa-trash"></i></button>
-      <span class="mx-roll-separator"></span>
-      <button type="button" :class="{ 'mx-roll-panel-active': advancedPanel==='quantize' }" :aria-expanded="advancedPanel==='quantize'" title="Bật/tắt công cụ căn nhịp" @click="togglePanel('quantize')"><i class="fas fa-align-left"></i> Nhịp <i class="fas fa-angle-down"></i></button>
-      <button type="button" :class="{ 'mx-roll-panel-active': advancedPanel==='velocity' }" :aria-expanded="advancedPanel==='velocity'" title="Bật/tắt công cụ Velocity nâng cao" @click="togglePanel('velocity')"><i class="fas fa-sliders-h"></i> Velocity <i class="fas fa-angle-down"></i></button>
-      <button type="button" :class="{ 'mx-roll-panel-active': advancedPanel==='scale' }" :aria-expanded="advancedPanel==='scale'" title="Scale Assistant — Trợ lý âm giai" @click="togglePanel('scale')"><i class="fas fa-music"></i> Scale <i class="fas fa-angle-down"></i></button>
-      <button type="button" :class="{ 'mx-roll-panel-active': advancedPanel==='chord' }" :aria-expanded="advancedPanel==='chord'" title="Chord Editor — Soạn hợp âm" @click="togglePanel('chord')"><i class="fas fa-layer-group"></i> Hợp âm <i class="fas fa-angle-down"></i></button>
-      <span class="mx-roll-grow"></span>
-      <button type="button" title="Hoàn tác · Ctrl+Z" aria-label="Hoàn tác" :disabled="disabled || !undoHistory.length" @click="undoEdit"><i class="fas fa-undo"></i></button>
-      <button type="button" title="Làm lại · Ctrl+Y" aria-label="Làm lại" :disabled="disabled || !redoHistory.length" @click="redoEdit"><i class="fas fa-redo"></i></button>
+      <button type="button" title="Sao chép · Ctrl+C" aria-label="Sao chép" :disabled="disabled" @click="copySelection"><i class="fas fa-copy" aria-hidden="true"></i></button>
+      <button type="button" title="Xóa · Delete" aria-label="Xóa nốt đã chọn" :disabled="disabled" @click="removeSelected"><i class="fas fa-trash" aria-hidden="true"></i></button>
+    </div>
+    <div v-show="showMoreTools" id="mx-roll-more-tools" class="mx-roll-editbar mx-roll-editbar-compact mx-roll-secondary" role="group" aria-label="Công cụ MIDI bổ sung">
+      <button type="button" title="Chọn tất cả · Ctrl+A" aria-label="Chọn tất cả" :disabled="disabled || !draft.length" @click="setSelection(draft.map((_,i)=>i))">Chọn tất cả</button>
+      <button type="button" title="Dán · Ctrl+V" aria-label="Dán" :disabled="disabled || !clipboard.length" @click="pasteSelection()">Dán</button>
+      <span class="mx-roll-separator" aria-hidden="true"></span>
+      <button type="button" :class="{ 'mx-roll-panel-active': advancedPanel==='quantize' }" :aria-expanded="advancedPanel==='quantize'" title="Bật/tắt công cụ căn nhịp" @click="togglePanel('quantize')">Nhịp</button>
+      <button type="button" :class="{ 'mx-roll-panel-active': advancedPanel==='velocity' }" :aria-expanded="advancedPanel==='velocity'" title="Bật/tắt công cụ Velocity nâng cao" @click="togglePanel('velocity')">Lực đánh</button>
+      <button type="button" :class="{ 'mx-roll-panel-active': advancedPanel==='scale' }" :aria-expanded="advancedPanel==='scale'" title="Scale Assistant — Trợ lý âm giai" @click="togglePanel('scale')">Âm giai</button>
+      <button type="button" :class="{ 'mx-roll-panel-active': advancedPanel==='chord' }" :aria-expanded="advancedPanel==='chord'" title="Chord Editor — Soạn hợp âm" @click="togglePanel('chord')">Hợp âm</button>
+      <button type="button" :class="{ 'mx-roll-panel-active': advancedPanel==='pedal' }" :aria-expanded="advancedPanel==='pedal'" @click="togglePanel('pedal')">Pedal</button>
     </div>
     <div v-if="advancedPanel==='quantize'" class="mx-roll-quantbar mx-roll-compact-panel" aria-label="Căn nhịp nâng cao">
       <label>Lưới <select v-model.number="quantDivision" :disabled="disabled" aria-label="Lưới Quantize">
@@ -723,7 +734,7 @@ onUnmounted(()=>{cancelDrag();cancelNoteDraw();painting=null;window.removeEventL
       <button type="button" :disabled="disabled || !chordPitchPreview.length" title="Nghe hợp âm bằng tiếng Piano có sẵn" @click="previewChord"><i class="fas fa-volume-up"></i> Nghe</button>
       <button type="button" class="mx-roll-quant-apply" :disabled="disabled || !chordPitchPreview.length" title="Chèn hợp âm tại Playhead vào track đang mở; Ctrl+Z để hoàn tác" @click="insertChord"><i class="fas fa-plus"></i> Chèn</button>
     </div>
-    <div class="mx-roll-pedal-panel" aria-label="Auto Pedal — Sustain CC64">
+    <div v-show="advancedPanel==='pedal'" class="mx-roll-pedal-panel" aria-label="Auto Pedal — Sustain CC64">
       <strong>Auto Pedal (CC64)</strong>
       <label>Phong cách
         <select v-model="pedalMode" :disabled="disabled" aria-label="Chế độ Auto Pedal">
@@ -737,7 +748,7 @@ onUnmounted(()=>{cancelDrag();cancelNoteDraw();painting=null;window.removeEventL
       <button type="button" :disabled="disabled||pedalUndo===null" @click="undoPedal">Hoàn tác</button>
       <span>{{showPedalPreview?'Đang xem thử — chưa thay MIDI':Math.floor(pedal.length/2)+' đoạn pedal đã lưu'}}</span>
     </div>
-    <div class="mx-roll-pedal-lane" role="img" aria-label="Các khoảng đạp và nhả pedal CC64">
+    <div v-show="advancedPanel==='pedal'" class="mx-roll-pedal-lane" role="img" aria-label="Các khoảng đạp và nhả pedal CC64">
       <div class="mx-roll-pedal-timeline" :style="{width:gridWidth+'px',transform:'translateX(-'+gridScrollLeft+'px)'}">
         <span class="mx-roll-pedal-label">CC64</span>
         <span v-for="(segment,index) in pedalSegments" :key="index"
@@ -779,12 +790,12 @@ onUnmounted(()=>{cancelDrag();cancelNoteDraw();painting=null;window.removeEventL
         <span class="mx-roll-grid-cursor" :style="{left:playheadX+'px'}"></span>
       </div>
     </div>
-    <div class="mx-roll-velocity-title">
+    <div v-show="advancedPanel==='velocity'" class="mx-roll-velocity-title">
       <span><i class="fas fa-sliders-h"></i> Velocity — Lực đánh (1–127)</span>
       <span v-if="selected >= 0">Nốt {{ draft[selected]?.name }} · {{ Math.round((draft[selected]?.velocity || 0) * 127) }}</span>
       <span v-else>{{ velocityDrawing ? "Vẽ đường: kéo chuột trên vùng Velocity" : "Kéo cột để chỉnh lực đánh (chọn nhiều nốt để chỉnh cả nhóm)" }}</span>
     </div>
-    <div ref="velocityWindow" class="mx-roll-velocity-window" :class="{ 'mx-roll-velocity-drawing': velocityDrawing }" @pointerdown="beginVelocityDraw">
+    <div v-show="advancedPanel==='velocity'" ref="velocityWindow" class="mx-roll-velocity-window" :class="{ 'mx-roll-velocity-drawing': velocityDrawing }" @pointerdown="beginVelocityDraw">
       <div class="mx-roll-velocity-inner" :style="{ width: gridWidth + 'px', transform: 'translateX(-' + gridScrollLeft + 'px)' }">
         <span class="mx-roll-velocity-cursor" :style="{left:playheadX+'px'}"></span>
         <span v-for="(note, i) in draft" :key="i" class="mx-roll-velocity-bar" :class="{ selected: selectedIndices.includes(i) }"

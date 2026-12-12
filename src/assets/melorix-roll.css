@@ -277,3 +277,9 @@
 .mx-roll-top .mx-roll-zoom-nav button[aria-pressed=true]{border-color:#c58b50;color:#ffd4a1}
 .mx-roll-zoom-nav button:focus-visible{outline:2px solid #ffd298;outline-offset:1px}
 @media(max-width:760px){.mx-roll-zoom-nav{gap:2px}.mx-roll-zoom-nav input[type=range]{width:42px}}
+
+/* Keep frequent controls in view and reveal selections/tools on demand. */
+.mx-roll .mx-roll-editbar-compact{flex:0 0 auto;min-height:34px;flex-wrap:wrap;overflow:visible;padding:4px 7px}
+.mx-roll .mx-roll-secondary{background:#242d39}
+.mx-roll .mx-roll-more{font-weight:600}
+.mx-roll .mx-roll-secondary button{white-space:nowrap}

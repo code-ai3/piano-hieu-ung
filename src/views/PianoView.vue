@@ -205,6 +205,7 @@ let rafId = 0
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const canvasAreaRef = ref<HTMLDivElement | null>(null)
+const audioInspectorExpanded = ref(false)
 const isInspectorOpen = ref(typeof window !== 'undefined' && window.innerWidth > 1000)
 const isTrackPanelOpen = ref(typeof window !== 'undefined' && window.innerWidth > 1000)
 const isTimelineOpen = ref(false)
@@ -404,6 +405,7 @@ function openAudioInspector(id:number){
  if(!midiParts.value.some(p=>p.id===id)||exporting.value)return
  selectTrack(id)
  isInspectorOpen.value=true
+ audioInspectorExpanded.value=true
 }
 function updatePerformanceSetting(key:PerformanceKey,value:number){
  const id=selectedTrackId.value
@@ -3350,7 +3352,7 @@ watch(() => currentTime.value, (t) => {
       <!-- 底部控制栏 -->
       <div v-show="!(isFullscreen && hideControlsInFullscreen)" class="mx-transport flex items-center gap-3 px-4 py-2.5 bg-white/5 dark:bg-white/[0.02] flex-shrink-0 relative">
         <!-- 播放列表按钮 -->
-        <button @click="showPlaylist = !showPlaylist" class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.4)] shadow-glass-light text-[#191c1e] dark:bg-[rgba(255,255,255,0.1)] dark:border-[rgba(255,255,255,0.1)] dark:text-white/85 dark:shadow-none transition-all duration-300 hover:-translate-y-px hover:bg-[rgba(255,255,255,0.5)] hover:border-[rgba(255,255,255,0.5)] hover:shadow-glass-hover-light active:translate-y-0 active:bg-[rgba(255,255,255,0.3)] dark:hover:bg-[rgba(255,255,255,0.15)] dark:hover:border-[rgba(255,255,255,0.15)] dark:active:bg-[rgba(255,255,255,0.08)]">
+        <button type="button" aria-label="Danh sách phát" :aria-expanded="showPlaylist" @click="showPlaylist = !showPlaylist" class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.4)] shadow-glass-light text-[#191c1e] dark:bg-[rgba(255,255,255,0.1)] dark:border-[rgba(255,255,255,0.1)] dark:text-white/85 dark:shadow-none transition-all duration-300 hover:-translate-y-px hover:bg-[rgba(255,255,255,0.5)] hover:border-[rgba(255,255,255,0.5)] hover:shadow-glass-hover-light active:translate-y-0 active:bg-[rgba(255,255,255,0.3)] dark:hover:bg-[rgba(255,255,255,0.15)] dark:hover:border-[rgba(255,255,255,0.15)] dark:active:bg-[rgba(255,255,255,0.08)]">
           <i class="fas fa-list text-xs"></i>
         </button>
         <!-- 当前曲目 -->
@@ -3381,20 +3383,20 @@ watch(() => currentTime.value, (t) => {
         <span v-if="!hasNativeVst3Scanner && gmAudioNotice" class="mx-web-audio-hint"
           role="status" :title="gmAudioNotice">{{gmAudioNotice}}</span>
         <!-- 单曲循环 -->
-        <button @click="repeat = !repeat" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] shadow-glass-light transition-all duration-300 hover:-translate-y-px hover:shadow-glass-hover-light active:translate-y-0 dark:shadow-none"
+        <button type="button" aria-label="Lặp bài" :aria-pressed="repeat" title="Lặp bài" @click="repeat = !repeat" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] shadow-glass-light transition-all duration-300 hover:-translate-y-px hover:shadow-glass-hover-light active:translate-y-0 dark:shadow-none"
           :class="repeat
             ? 'bg-primary-500/25 border-primary-500/30 text-primary-500 dark:bg-primary-500/20 dark:border-primary-500/30 dark:text-[#6fa9ff]'
             : 'bg-[rgba(255,255,255,0.4)] text-[#191c1e] dark:bg-[rgba(255,255,255,0.1)] dark:border-[rgba(255,255,255,0.1)] dark:text-white/85 hover:bg-[rgba(255,255,255,0.5)] hover:border-[rgba(255,255,255,0.5)] active:bg-[rgba(255,255,255,0.3)] dark:hover:bg-[rgba(255,255,255,0.15)] dark:hover:border-[rgba(255,255,255,0.15)] dark:active:bg-[rgba(255,255,255,0.08)]'">
           <i class="fas fa-redo text-[0.6rem]"></i>
         </button>
         <!-- 播放控制 -->
-        <button @click="stop" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.4)] shadow-glass-light text-[#191c1e] dark:bg-[rgba(255,255,255,0.1)] dark:border-[rgba(255,255,255,0.1)] dark:text-white/85 dark:shadow-none transition-all duration-300 hover:-translate-y-px hover:bg-[rgba(255,255,255,0.5)] hover:border-[rgba(255,255,255,0.5)] hover:shadow-glass-hover-light active:translate-y-0 active:bg-[rgba(255,255,255,0.3)] dark:hover:bg-[rgba(255,255,255,0.15)] dark:hover:border-[rgba(255,255,255,0.15)] dark:active:bg-[rgba(255,255,255,0.08)]">
-          <i class="fas fa-stop text-[0.6rem]"></i>
+        <button type="button" @click="togglePlay" class="mx-transport-labeled mx-transport-primary h-10 rounded-md flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.4)] shadow-glass-light text-[#191c1e] dark:bg-[rgba(255,255,255,0.1)] dark:border-[rgba(255,255,255,0.1)] dark:text-white/85 dark:shadow-none transition-all duration-300 hover:-translate-y-px hover:bg-[rgba(255,255,255,0.5)] hover:border-[rgba(255,255,255,0.5)] hover:shadow-glass-hover-light active:translate-y-0 active:bg-[rgba(255,255,255,0.3)] dark:hover:bg-[rgba(255,255,255,0.15)] dark:hover:border-[rgba(255,255,255,0.15)] dark:active:bg-[rgba(255,255,255,0.08)]">
+          <i :class="playState === 'playing' ? 'fas fa-pause' : 'fas fa-play'" class="text-sm" aria-hidden="true"></i><span>{{ playState === 'playing' ? 'Tạm dừng' : 'Phát' }}</span>
         </button>
-        <button @click="togglePlay" class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.4)] shadow-glass-light text-[#191c1e] dark:bg-[rgba(255,255,255,0.1)] dark:border-[rgba(255,255,255,0.1)] dark:text-white/85 dark:shadow-none transition-all duration-300 hover:-translate-y-px hover:bg-[rgba(255,255,255,0.5)] hover:border-[rgba(255,255,255,0.5)] hover:shadow-glass-hover-light active:translate-y-0 active:bg-[rgba(255,255,255,0.3)] dark:hover:bg-[rgba(255,255,255,0.15)] dark:hover:border-[rgba(255,255,255,0.15)] dark:active:bg-[rgba(255,255,255,0.08)]">
-          <i :class="playState === 'playing' ? 'fas fa-pause' : 'fas fa-play'" class="text-sm"></i>
+        <button type="button" @click="stop" class="mx-transport-labeled h-8 rounded-md flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.4)] shadow-glass-light text-[#191c1e] dark:bg-[rgba(255,255,255,0.1)] dark:border-[rgba(255,255,255,0.1)] dark:text-white/85 dark:shadow-none transition-all duration-300 hover:-translate-y-px hover:bg-[rgba(255,255,255,0.5)] hover:border-[rgba(255,255,255,0.5)] hover:shadow-glass-hover-light active:translate-y-0 active:bg-[rgba(255,255,255,0.3)] dark:hover:bg-[rgba(255,255,255,0.15)] dark:hover:border-[rgba(255,255,255,0.15)] dark:active:bg-[rgba(255,255,255,0.08)]">
+          <i class="fas fa-stop text-[0.6rem]" aria-hidden="true"></i><span>Dừng</span>
         </button>
-        <button @click="nextTrack" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.4)] shadow-glass-light text-[#191c1e] dark:bg-[rgba(255,255,255,0.1)] dark:border-[rgba(255,255,255,0.1)] dark:text-white/85 dark:shadow-none transition-all duration-300 hover:-translate-y-px hover:bg-[rgba(255,255,255,0.5)] hover:border-[rgba(255,255,255,0.5)] hover:shadow-glass-hover-light active:translate-y-0 active:bg-[rgba(255,255,255,0.3)] dark:hover:bg-[rgba(255,255,255,0.15)] dark:hover:border-[rgba(255,255,255,0.15)] dark:active:bg-[rgba(255,255,255,0.08)]">
+        <button type="button" aria-label="Bài tiếp theo" title="Bài tiếp theo" @click="nextTrack" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border border-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.4)] shadow-glass-light text-[#191c1e] dark:bg-[rgba(255,255,255,0.1)] dark:border-[rgba(255,255,255,0.1)] dark:text-white/85 dark:shadow-none transition-all duration-300 hover:-translate-y-px hover:bg-[rgba(255,255,255,0.5)] hover:border-[rgba(255,255,255,0.5)] hover:shadow-glass-hover-light active:translate-y-0 active:bg-[rgba(255,255,255,0.3)] dark:hover:bg-[rgba(255,255,255,0.15)] dark:hover:border-[rgba(255,255,255,0.15)] dark:active:bg-[rgba(255,255,255,0.08)]">
           <i class="fas fa-step-forward text-[0.65rem]"></i>
         </button>
         <!-- 时间 -->
@@ -3427,6 +3429,13 @@ watch(() => currentTime.value, (t) => {
         <div class="mx-inspector-top"><i class="fas fa-sliders-h"></i> Cài đặt <span style="margin-left:auto;font-weight:400;color:#929eae">Thuộc tính</span>
           <button type="button" class="mx-side-close" aria-label="Đóng bảng thuộc tính" @click="isInspectorOpen = false"><i class="fas fa-times"></i></button>
         </div>
+        <section v-if="selectedAudioTrack" class="mx-audio-fold">
+          <button type="button" class="mx-audio-fold-toggle" :aria-expanded="audioInspectorExpanded"
+            aria-controls="mx-audio-fold-content" @click="audioInspectorExpanded=!audioInspectorExpanded">
+            <i class="fas fa-sliders-h" aria-hidden="true"></i> Âm thanh nâng cao
+            <i :class="audioInspectorExpanded?'fas fa-chevron-up':'fas fa-chevron-down'" aria-hidden="true"></i>
+          </button>
+          <div v-show="audioInspectorExpanded" id="mx-audio-fold-content">
         <MelorixAudioInspector v-if="selectedAudioTrack" :key="selectedAudioTrack.id"
           :track-id="selectedAudioTrack.id" :track-name="selectedAudioTrack.name"
           :tracks="midiParts.map(part=>({id:part.id,name:part.name}))"
@@ -3442,6 +3451,8 @@ watch(() => currentTime.value, (t) => {
           @fx-undo="undoTrackFx" @fx-redo="redoTrackFx" @fx-reset="resetTrackFx" @volume="setTrackVolumePercent(selectedAudioTrack.id,$event)"
           @compare="toggleAudioComparison" @apply="applyInspectorToMidi" @pedal="applyInspectorPedal"
           @reset="resetAudioInspector" @undo="undoInspectorChange" @redo="redoInspectorChange" />
+          </div>
+        </section>
         <section class="mx-panel">
           <h3><i class="fas fa-fire mr-2" style="color:#ff9c45"></i>Hiệu ứng nốt rơi</h3>
           <label class="mx-field"><span>Kiểu hiệu ứng</span><select v-model="noteEffect"><option value="smoke">Phát sáng + Hạt bụi</option><option value="diffuse">Hào quang lan tỏa</option></select></label>

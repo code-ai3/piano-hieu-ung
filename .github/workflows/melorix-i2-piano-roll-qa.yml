@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/melorix-i2-piano-roll-group-editing
+      - review/melorix-toolbar
   pull_request:
     branches:
       - feature/melorix-i1-piano-roll-navigation
