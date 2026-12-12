@@ -1,0 +1,279 @@
+
+/* Docked MIDI Key Editor, inspired by familiar DAW piano-roll workflows. */
+.mx-roll-divider{flex:0 0 7px;cursor:ns-resize;border-top:1px solid #565e6e;border-bottom:1px solid #20252f;background:#303746;display:grid;place-items:center;color:#8997a8}
+.mx-roll-divider::before{content:"";display:block;width:54px;height:3px;border-radius:4px;background:#8894a7}
+.mx-roll{flex:none;min-height:160px;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #45505f;border-radius:6px;background:#171c24;color:#dce5ef}
+.mx-roll button,.mx-roll select{color:#dae2ed;background:#2c3440;border:1px solid #465363;border-radius:4px;cursor:pointer;font-size:11px;padding:4px 7px}
+.mx-roll button:disabled{opacity:.4;cursor:default}
+.mx-roll-top{flex:0 0 38px;display:flex;align-items:center;gap:9px;border-bottom:1px solid #424c59;background:#242b36;padding:0 9px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+.mx-roll-top strong{color:#ffab64;font-size:12px}
+.mx-roll-track{font-weight:650;font-size:12px}
+.mx-roll-stats{font-size:10px;color:#9baabd}
+.mx-roll-grow{flex:1}
+.mx-roll-top label{font-size:10px;display:flex;align-items:center;gap:5px}
+.mx-roll-top input{accent-color:#ff9b45;width:72px}
+.mx-roll-ruler{flex:0 0 23px;overflow:hidden;background:#191f28;color:#9baabd;font:10px ui-monospace,monospace}
+.mx-roll-ruler>div{height:100%;position:relative}
+.mx-roll-ruler span{position:absolute;top:3px;border-left:1px solid #47576b;padding-left:4px}
+.mx-roll-scroll{flex:1 1 0%;min-height:0;overflow:auto;scrollbar-color:#606e7d #171c25;overscroll-behavior:contain}
+.mx-roll-grid{position:relative;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 17px,#ffffff17 17px,#ffffff17 18px),repeating-linear-gradient(to right,transparent 0,transparent calc(100% - 1px),#ffffff1a calc(100% - 1px),#ffffff1a 100%),#161c25;user-select:none}
+.mx-roll-keys{position:sticky;left:0;top:0;width:54px;height:100%;background:#343b45;z-index:2;border-right:1px solid #9da5af}
+.mx-roll-key{color:#29313a;font:bold 9px Arial;background:#dde5ee;padding:3px 5px;border-bottom:1px solid #a1adba;box-sizing:border-box}
+.mx-roll-key.black{background:#1b212a;color:#b5c2d2;border-bottom:1px solid #36404e}
+.mx-roll-note{position:absolute;border:1px solid #ffffff88;border-radius:3px;color:#09111c;cursor:move;touch-action:none;overflow:hidden;box-shadow:0 0 4px #0007}
+.mx-roll-note.selected{outline:2px solid #fff;z-index:3}
+.mx-roll-note-label{font:bold 9px Arial;padding-left:4px;pointer-events:none}
+.mx-roll-resize{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:ew-resize;background:#ffffff44}
+.mx-roll-velocity-title{flex:0 0 26px;display:flex;align-items:center;justify-content:space-between;background:#272f39;border-top:1px solid #485361;padding:0 10px;gap:10px;white-space:nowrap;font-size:11px}
+.mx-roll-velocity-title>span:first-child{color:#ffaa5e;font-weight:600}
+.mx-roll-velocity-title>span:last-child{overflow:hidden;text-overflow:ellipsis;color:#aebcca}
+.mx-roll-velocity-window{flex:0 0 85px;position:relative;overflow:hidden;background:repeating-linear-gradient(to top,#ffffff17 0px,#ffffff17 1px,transparent 1px,transparent 21px),#151b24}
+.mx-roll-velocity-inner{height:100%;position:relative}
+.mx-roll-velocity-bar{position:absolute;bottom:0;width:5px;min-height:2px;cursor:ns-resize;opacity:.8;touch-action:none}
+.mx-roll-velocity-bar.selected{opacity:1;outline:1px solid #fff}
+.mx-roll-hint{flex:0 0 20px;font-size:10px;color:#8d9aaa;background:#1e252f;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:620px){.mx-roll-velocity-window{flex-basis:59px}.mx-roll-hint{display:none}}
+
+/* Transport-synchronized playhead across ruler, notes and velocity. */
+.mx-roll-ruler{cursor:crosshair}
+.mx-roll-ruler>div{pointer-events:none}
+.mx-roll-playhead,.mx-roll-grid-cursor,.mx-roll-velocity-cursor{
+ position:absolute;z-index:7;top:0;bottom:0;width:2px;
+ background:#ffac54;box-shadow:0 0 8px #ffac5499;
+ pointer-events:none;
+}
+.mx-roll-ruler-cursor::before,.mx-roll-grid-cursor::before{
+ content:"";position:absolute;top:0;left:-5px;
+ width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;
+ border-top:8px solid #ffac54;
+}
+.mx-roll-note.sounding{
+ outline:2px solid #ffeac7;
+ filter:brightness(1.35);
+ box-shadow:0 0 11px #ffae74,0 0 18px #fff6;
+ z-index:4;
+}
+.mx-roll-note.selected.sounding{outline:2px solid #fff;}
+
+/* Piano Audition: the 88 keys scroll with their pitches, but remain pinned horizontally. */
+.mx-roll-keys{top:auto;touch-action:none;user-select:none;cursor:pointer}
+.mx-roll-key{transition:background-color .08s,color .08s}
+.mx-roll-key.auditioning{background:#ffbb6a;color:#24180d;box-shadow:inset 0 0 0 2px #ffe9cc,inset 0 0 9px #da7b2e;font-weight:800}
+.mx-roll-key.black.auditioning{background:#f08e4b;color:#1e1510;box-shadow:inset 0 0 0 2px #ffcc85,inset 0 0 10px #e66f32}
+
+/* 3A: selection and edit commands remain inside the docked MIDI editor. */
+.mx-roll:focus{outline:none}
+.mx-roll-editbar{flex:0 0 34px;display:flex;align-items:center;gap:6px;padding:0 9px;background:#1f2631;border-bottom:1px solid #424f60;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.mx-roll-editbar strong{font-size:10px;color:#ffbf83;margin-right:4px}
+.mx-roll-editbar button{flex:none;padding:4px 7px;font-size:10px}
+.mx-roll-editbar button:not(:disabled):hover{background:#495569;color:#fff}
+.mx-roll-editbar button:disabled{opacity:.35}
+.mx-roll-marquee{position:absolute;z-index:6;border:1px solid #79c7ff;background:rgba(86,168,244,.17);pointer-events:none;box-shadow:0 0 0 1px #477db833 inset}
+.mx-roll-note.selected{outline:2px solid #e8faff;filter:brightness(1.25);box-shadow:0 0 7px #7ecbff88;z-index:4}
+.mx-roll-note.selected.sounding{outline:2px solid #fff;box-shadow:0 0 12px #ffb776}
+.mx-roll-velocity-bar.selected{outline:1px solid #d9f8ff;opacity:1}
+
+/* 3B — Quantize controls: compact enough for docked editor at laptop widths. */
+.mx-roll-quantbar{flex:0 0 38px;display:flex;align-items:center;gap:9px;padding:0 10px;background:#222b35;border-bottom:1px solid #455364;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+.mx-roll-quant-title{color:#ffbf83;font-size:11px;font-weight:700;flex:none}
+.mx-roll-quantbar label{display:flex;align-items:center;gap:5px;font-size:10px;color:#c4d0dd;flex:none}
+.mx-roll-quantbar select{font-size:11px;min-width:55px}
+.mx-roll-quantbar input[type=range]{width:90px;accent-color:#ffab64;cursor:pointer}
+.mx-roll-quant-value{font:10px ui-monospace,monospace;min-width:32px;color:#e9b989}
+.mx-roll-quant-scope{font-size:10px;color:#9aacc0;flex:none}
+.mx-roll-quantbar .mx-roll-quant-apply{background:#99592f;border-color:#d78a4b;color:#fff2e4;font-weight:700;font-size:11px;padding:5px 10px;flex:none}
+.mx-roll-quantbar .mx-roll-quant-apply:not(:disabled):hover{background:#bd7140}
+@media(max-width:760px){.mx-roll-quantbar{gap:6px;padding:0 7px}.mx-roll-quant-scope{display:none}}
+
+/* 3C — compact, collapsible editor controls; more room for actual note editing. */
+.mx-roll-top{flex-basis:32px;gap:7px;padding:0 8px}
+.mx-roll-top label{gap:4px}
+.mx-roll-top input[type=range]{width:55px}
+.mx-roll-editbar-compact{flex-basis:30px;gap:4px;padding:0 7px}
+.mx-roll-editbar-compact button{font-size:11px;padding:4px 8px;min-height:24px}
+.mx-roll-editbar-compact .mx-roll-selection-count{font-size:10px;min-width:43px;margin-right:3px;color:#ffba78}
+.mx-roll-separator{width:1px;height:18px;background:#4a5666;flex:none;margin:0 4px}
+.mx-roll-panel-active{background:#6d5035!important;color:#ffe7c8!important;border-color:#d08b52!important}
+.mx-roll-compact-panel{flex-basis:34px;gap:7px;padding:0 8px}
+.mx-roll-compact-panel button{flex:none;font-size:10px;min-height:23px}
+.mx-roll-compact-panel input[type=range]{width:66px}
+.mx-roll-velocity-tools label{font-size:10px}
+.mx-roll-velocity-tools input[type=number]{width:45px;background:#2c3440;color:#dae2ed;border:1px solid #465363;border-radius:3px;padding:3px 4px;font-size:10px}
+.mx-roll-velocity-tools select{min-width:48px}
+.mx-roll-velocity-title{flex-basis:23px;font-size:10px;padding:0 8px}
+.mx-roll-velocity-window{flex-basis:72px}
+.mx-roll-velocity-drawing,.mx-roll-velocity-drawing .mx-roll-velocity-bar{cursor:crosshair}
+.mx-roll-velocity-drawing{touch-action:none}
+.mx-roll-hint{flex-basis:18px}
+@media(max-height:620px){.mx-roll-velocity-window{flex-basis:56px}.mx-roll-compact-panel{flex-basis:31px}}
+
+/* 3D — scale highlighting without adding permanent toolbar height. */
+.mx-roll-scale-tools select{font-size:10px;max-width:165px}
+.mx-roll-scale-tools .mx-roll-scale-toggle{cursor:pointer;gap:4px;white-space:nowrap}
+.mx-roll-scale-toggle input[type=checkbox]{accent-color:#ffb46c;cursor:pointer}
+.mx-roll-scale-overlay{position:absolute;top:0;left:54px;right:0;height:100%;pointer-events:none;z-index:0}
+.mx-roll-scale-row{width:100%;box-sizing:border-box;pointer-events:none}
+.mx-roll-scale-row.scale-row-out{background:rgba(0,0,0,.29)}
+.mx-roll-scale-row.scale-row-tonic{background:rgba(255,166,74,.14);box-shadow:inset 0 1px #ffc18e28,inset 0 -1px #ffc18e28}
+.mx-roll-key.scale-out:not(.auditioning){opacity:.55}
+.mx-roll-key.scale-tonic:not(.auditioning){box-shadow:inset 3px 0 0 #f3a255}
+.mx-roll-note.off-scale:not(.selected):not(.sounding){border:1px dashed #ffd29f}
+@media(max-width:760px){.mx-roll-scale-tools .mx-roll-quant-scope{display:none}}
+
+/* 3E: Chord Editor in the existing collapsible editor lane, no fixed height added. */
+.mx-roll-chord-tools{gap:5px;min-height:34px}
+.mx-roll-chord-tools select{min-width:43px;max-width:116px;font-size:10px}
+.mx-roll-chord-tools input[type=number]{width:40px;background:#2c3440;color:#dae2ed;border:1px solid #465363;border-radius:3px;padding:3px 4px;font-size:10px}
+.mx-roll-chord-preview{font-size:10px;color:#b1c7d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:70px;max-width:175px;flex:1}
+.mx-roll-chord-preview b{color:#ffc17e}
+.mx-roll-chord-warning{color:#ffca7e;font-weight:800;padding:0 4px;border:1px solid #a37a37;border-radius:4px;margin-left:2px}
+.mx-roll-chord-tools button{flex:none;padding:4px 8px}
+@media(max-width:1080px){.mx-roll-chord-preview{max-width:115px}.mx-roll-chord-tools{gap:4px}.mx-roll-chord-tools label{gap:2px}}
+
+/* MELORIX mixer: compact live fader under each MIDI track, never overlaps its minimap. */
+.mx-track-volume{
+ display:flex;align-items:center;gap:7px;min-width:0;
+ padding:2px 8px 5px;color:#a8b9cd;font-size:10px;line-height:16px;
+}
+.mx-track-volume i{flex:0 0 12px;font-size:10px;text-align:center}
+.mx-track-volume input[type="range"]{
+ flex:1 1 auto;min-width:0;width:100%;height:4px;
+ accent-color:#f5a65e;cursor:pointer;
+}
+.mx-track-volume input[type="range"]:focus-visible{outline:2px solid #e6b281;outline-offset:4px}
+.mx-track-volume output{
+ flex:0 0 34px;text-align:right;font-size:10px;
+ font-variant-numeric:tabular-nums;color:#e2ebf7;
+}
+.mx-track-volume-zero output{color:#ffb574}
+.mx-track-side-item-muted .mx-track-volume{opacity:.65}
+.mx-track-volume input:disabled{cursor:not-allowed}
+
+/* MIDI track selection and explicit delete; works with narrow sidebar and keyboard. */
+.mx-track-side-item{cursor:pointer;transition:background-color .12s ease,box-shadow .12s ease}
+.mx-track-side-item:hover{background:#ffffff07}
+.mx-track-side-item.mx-track-side-item-selected{
+ background:#f59b4d16;box-shadow:inset 3px 0 0 #ffae63;
+}
+.mx-track-side-item-muted.mx-track-side-item-selected{opacity:.8}
+.mx-track-side-item-selected .mx-track-name{color:#ffd8a2}
+.mx-track-select{
+ display:block;min-width:0;flex:1 1 auto;max-width:100%;padding:0;
+ text-align:left;border:0;background:transparent;color:inherit;
+ cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ font-family:inherit;font-weight:600;line-height:1.55;
+}
+.mx-track-select[aria-pressed="true"]{text-decoration:underline;text-decoration-color:#ffad62;text-underline-offset:3px}
+.mx-track-select:focus-visible,.mx-track-delete:focus-visible{
+ outline:2px solid #ffba70;outline-offset:2px;
+}
+.mx-track-select:disabled,.mx-track-delete:disabled{cursor:not-allowed;opacity:.5}
+.mx-track-delete{
+ display:grid;place-items:center;flex:0 0 21px;width:21px;height:23px;
+ padding:0;border:1px solid #6b4341;border-radius:4px;
+ background:#50323147;color:#e7a09e;font-size:10px;cursor:pointer;
+}
+.mx-track-delete:hover:not(:disabled){background:#783735;color:#fff1ee;border-color:#d76c6a}
+.mx-track-row-selected .mx-track-controls{background:#39332e;box-shadow:inset 3px 0 0 #ffae63}
+.mx-track-row-selected .mx-lane{outline:1px solid #ffae635c;outline-offset:-1px}
+
+/* Actual MIDI note painting: mode buttons stay visible at the start of the editor toolbar. */
+.mx-roll-editbar .mx-roll-tool{
+ flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+ gap:5px;min-width:49px;border-color:#596578;background:#26303d;
+ color:#c2d2e4;white-space:nowrap;
+}
+.mx-roll-editbar .mx-roll-tool[aria-pressed="true"]{
+ background:#85512c;border-color:#eba56a;color:#fff1de;
+ box-shadow:inset 0 0 0 1px #f4b17c33;
+}
+.mx-roll-editbar .mx-roll-tool:not(:disabled):hover{border-color:#f6aa69}
+.mx-roll-editbar .mx-roll-tool:focus-visible{outline:2px solid #ffd398;outline-offset:2px}
+.mx-roll-grid.mx-roll-grid-draw{cursor:crosshair;touch-action:pan-y}
+.mx-roll-grid.mx-roll-grid-erase{cursor:crosshair}
+.mx-roll-grid-erase .mx-roll-note{cursor:not-allowed}
+@media(max-width:580px){.mx-roll-editbar .mx-roll-tool{min-width:44px;padding:4px 5px;gap:3px}}
+
+/* Local recording fidelity: compact player choice appears only for uploaded MP3/WAV. */
+.mx-original-audio-toggle{
+ display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+ border:1px solid #d69a61;border-radius:5px;background:#835a3038;
+ padding:5px 7px;color:#f9d4ae;font-size:10px;font-weight:650;cursor:pointer;
+ max-width:155px;white-space:nowrap;
+}
+.mx-original-audio-toggle input{accent-color:#ffa85e;cursor:pointer}
+.mx-original-audio-toggle input:focus-visible{outline:2px solid #ffd9a0;outline-offset:2px}
+.mx-original-audio-toggle span{overflow:hidden;text-overflow:ellipsis}
+.mx-original-audio-toggle:has(input:not(:checked)){background:transparent;border-color:#475464;color:#b9c5d5}
+@media(max-width:620px){
+ .mx-original-audio-toggle{max-width:113px;padding:5px 4px;font-size:9px}
+ .mx-original-audio-toggle i{display:none}
+}
+
+/* MELORIX Desktop: visible Kontakt MIDI routing without changing the piano editor layout. */
+.mx-kontakt-live-action{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ flex:0 0 auto;max-width:160px;padding:7px 9px;border:1px solid #bc8252;
+ border-radius:6px;background:#4c382943;color:#dbab7c;font-size:11px;
+ font-weight:650;white-space:nowrap;cursor:pointer;
+}
+.mx-kontakt-live-action:hover,.mx-kontakt-quick-button:hover:not(:disabled){
+ border-color:#ffc58f;background:#7e4b2b;color:#fff6e8;
+}
+.mx-kontakt-live-action.mx-kontakt-live-connected{
+ background:#17614833;color:#80dec1;border-color:#4fa689;
+}
+.mx-kontakt-live-action:focus-visible,.mx-kontakt-quick-button:focus-visible{
+ outline:2px solid #ffc58f;outline-offset:2px;
+}
+.mx-kontakt-quick-button{
+ width:100%;font-weight:700!important;border-color:#d29154!important;
+ background:#89502c!important;color:#fff2e3!important;
+ padding:11px 12px!important;
+}
+@media(max-width:650px){
+ .mx-kontakt-live-action{max-width:44px;padding:7px 11px}
+ .mx-kontakt-live-action span{display:none}
+}
+
+/* MELORIX Auto Pedal — independent per-track CC64 selector and lane. */
+.mx-roll-pedal-panel{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 12px;background:#2b302c;color:#e2d0b2;border-top:1px solid #795f3d;font-size:12px}
+.mx-roll-pedal-panel strong{color:#f1b875;font-size:12px}
+.mx-roll-pedal-panel select,.mx-roll-pedal-panel button{background:#273747;color:#f6efe3;border:1px solid #857458;border-radius:6px;padding:5px 9px;cursor:pointer}
+.mx-roll-pedal-panel select:focus-visible,.mx-roll-pedal-panel button:focus-visible{outline:2px solid #f9c787;outline-offset:2px}
+.mx-roll-pedal-panel button:disabled{cursor:default;opacity:.45}
+.mx-roll-pedal-panel>span{font-size:11px;opacity:.8}
+.mx-roll-pedal-lane{height:38px;overflow:hidden;flex:0 0 38px;background:#233343;border-top:1px solid #617186;border-bottom:1px solid #617186}
+.mx-roll-pedal-timeline{height:38px;position:relative;will-change:transform}
+.mx-roll-pedal-label{position:absolute;left:9px;top:11px;color:#e8bc83;font-size:10px;font-weight:700}
+.mx-roll-pedal-segment{position:absolute;top:7px;height:23px;border-radius:3px;background:#c88d46;box-shadow:inset 0 0 0 1px #f2c58f88}
+.mx-roll-pedal-segment.preview{background:#f8b366;opacity:.7;outline:1px dashed #fff7de}
+@media(max-width:680px){.mx-roll-pedal-panel{gap:5px;padding:6px}.mx-roll-pedal-panel select,.mx-roll-pedal-panel button{padding:4px 5px}}
+
+/* MELORIX Instrument Track — native VST3 first-class track creation menu */
+.mx-track-add-choices{margin:6px 8px 10px;padding:8px;display:grid;gap:6px;background:#182433;border:1px solid #425b76;border-radius:8px}
+.mx-track-add-choices button{display:flex;align-items:center;gap:9px;justify-content:flex-start;background:#2a3a4c;border:1px solid #526981;color:#eaf1fb;border-radius:6px;padding:9px;text-align:left;font-size:12px;cursor:pointer}
+.mx-track-add-choices button:hover:not(:disabled){background:#654528;border-color:#d49b57}
+.mx-track-add-choices button:disabled{opacity:.45;cursor:not-allowed}
+.mx-track-add-choices small{color:#9cadc2;font-size:10px;line-height:1.5}
+
+.mx-track-native-state{font-size:9px!important;color:#f7ba77;border:1px solid #936d42;border-radius:4px;padding:2px 5px;background:#322a25;white-space:nowrap}
+
+/* Show browser sound status without compressing Play/Stop transport controls. */
+.mx-web-audio-hint{font-size:10px;color:#e1bf83;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1;min-width:0}
+@media(max-width:1100px){.mx-web-audio-hint{display:none}}
+
+/* Giai đoạn B: shortcut to the per-track Audio Inspector */
+.mx-track-inspector-btn{flex:0 0 auto;border:1px solid #6d756f;background:#2d3a42;color:#f2b674;border-radius:5px;padding:5px 6px;font-size:10px;cursor:pointer}
+.mx-track-inspector-btn:hover:not(:disabled){background:#745032;color:#fff}
+.mx-track-inspector-btn:focus-visible{outline:2px solid #f3a567;outline-offset:2px}
+.mx-track-inspector-btn:disabled{opacity:.45;cursor:default}
+
+/* Stage I.1: compact, keyboard-accessible viewport navigation, no extra row. */
+.mx-roll-zoom-nav{display:flex;align-items:center;gap:3px;flex:none}
+.mx-roll-zoom-nav label{flex:none}
+.mx-roll-zoom-nav input[type=range]{width:62px;accent-color:#ffad66}
+.mx-roll-top .mx-roll-zoom-nav button{flex:none;min-height:23px;padding:3px 6px;font-size:10px;white-space:nowrap}
+.mx-roll-top .mx-roll-zoom-nav button[aria-pressed=true]{border-color:#c58b50;color:#ffd4a1}
+.mx-roll-zoom-nav button:focus-visible{outline:2px solid #ffd298;outline-offset:1px}
+@media(max-width:760px){.mx-roll-zoom-nav{gap:2px}.mx-roll-zoom-nav input[type=range]{width:42px}}

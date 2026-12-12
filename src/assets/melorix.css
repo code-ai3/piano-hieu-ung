@@ -1,0 +1,545 @@
+
+/* MELORIX Workspace — isolated styling, not used by production */
+:root { color-scheme: dark; }
+html, body, #app { min-height:100%; margin:0; background:#14171c; }
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.mx-root { min-height:100vh; background:#13161b; color:#d8dce6; }
+.mx-shell { min-height:100vh; display:flex; flex-direction:column; background:#14171c; color:#cfd5df; overflow:hidden; }
+.mx-shell button, .mx-shell select { font:inherit; }
+.mx-shell button:focus-visible, .mx-shell input:focus-visible, .mx-shell select:focus-visible, .mx-shell summary:focus-visible { outline:2px solid #ff9e53; outline-offset:2px; }
+.mx-shell button:disabled { opacity:.38; cursor:not-allowed; }
+.mx-topline { min-height:43px; display:flex; align-items:center; gap:22px; padding:0 18px; background:#171a1e; border-bottom:1px solid #30353e; }
+.mx-brand { display:flex; align-items:center; gap:10px; flex-shrink:0; font-weight:750; color:#f1f4f9; font-size:17px; letter-spacing:.02em; }
+.mx-brand-mark { border:1px solid #925326; color:#ffa45e; width:26px; height:26px; display:grid; place-items:center; border-radius:6px; background:linear-gradient(145deg,#3c2a1e,#20242d); font-size:13px; }
+.mx-menu { display:flex; align-items:center; gap:4px; }
+.mx-menu details { position:relative; }
+.mx-menu summary { cursor:pointer; list-style:none; border-radius:5px; padding:8px 11px; font-size:12px; color:#c0c6d0; }
+.mx-menu summary::-webkit-details-marker {display:none}
+.mx-menu summary:hover, .mx-menu details[open] summary { background:#2b3039; color:#fff; }
+.mx-menu-pop { position:absolute; z-index:90; top:34px; left:0; min-width:190px; background:#222730; padding:7px; border:1px solid #424854; box-shadow:0 14px 24px #090b10aa; border-radius:8px; display:grid; gap:2px; }
+.mx-menu-pop button, .mx-menu-pop label { font-size:12px; color:#d8deeb; display:block; text-align:left; padding:9px 10px; cursor:pointer; border-radius:5px; background:transparent; border:0; white-space:nowrap; }
+.mx-menu-pop button:hover, .mx-menu-pop label:hover { background:#36404d; }
+.mx-head-meta { margin-left:auto; margin-right:106px; color:#87919e; font-size:11px; white-space:nowrap; }
+.mx-toolbar { background:#1d2026; border-bottom:1px solid #353a42; display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-height:72px; padding:12px 16px; }
+.mx-btn { border:1px solid #3d4450; background:#252a32; color:#e0e5ee; border-radius:6px; min-height:35px; padding:0 13px; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:12px; cursor:pointer; transition:background .13s,border-color .13s; white-space:nowrap; }
+.mx-btn:hover,.mx-btn:focus-visible { background:#343b45; border-color:#69788a; }
+.mx-btn-primary { background:#ff9948; border-color:#e78c44; color:#1d140f; font-weight:750; }
+.mx-btn-primary:hover { background:#ffb16f; }
+.mx-btn-blue { border-color:#3f709d; color:#91cbff; background:#213044; }
+.mx-btn-blue:hover { background:#2b415e; }
+.mx-btn-icon { width:37px; padding:0; }
+.mx-btn-play { width:44px; height:44px; border-radius:50%; background:#613822; border:1px solid #bd6738; color:#ffae65; box-shadow:0 0 17px #e1742c33; }
+.mx-btn-play:hover { background:#834824; }
+.mx-spacer { flex:1; }
+.mx-divider { width:1px; height:36px; background:#353b45; margin:0 4px; }
+.mx-clock { color:#e3e7ee; font-variant-numeric:tabular-nums; font-size:12px; min-width:121px; text-align:center; }
+.mx-format { font-size:11px; color:#9fa9b9; padding:5px 10px; border:1px solid #414851; border-radius:5px; }
+.mx-workspace { flex:1; min-height:600px; display:grid; grid-template-columns:minmax(0,1fr) 323px; gap:7px; padding:7px; }
+.mx-stage { display:flex; flex-direction:column; min-width:0; min-height:0; gap:7px; }
+.mx-tabs { display:flex; align-items:center; gap:3px; min-height:40px; background:#1e2229; border:1px solid #353b46; border-radius:7px 7px 0 0; overflow-x:auto; }
+.mx-tab { border:0; background:transparent; color:#aeb8c7; font-size:12px; height:38px; padding:0 16px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; display:inline-flex; align-items:center; gap:8px; }
+.mx-tab:hover { background:#2b313b; }
+.mx-tab-active { border-color:#ff9d4e; color:#ffac6a; background:#272832; font-weight:650; }
+.mx-timeline { overflow:hidden; background:#181c22; border:1px solid #353b46; border-radius:0 0 7px 7px; min-height:208px; max-height:290px; display:flex; flex-direction:column; }
+.mx-timeline-head { display:grid; grid-template-columns:248px minmax(0,1fr); border-bottom:1px solid #343a44; height:29px; flex-shrink:0; }
+.mx-timeline-title { font-size:11px; padding:6px 12px; color:#b1bbc9; border-right:1px solid #353b46; }
+.mx-ruler { display:flex; justify-content:space-between; align-items:center; padding:0 11px; color:#a6b2c2; font-variant-numeric:tabular-nums; font-size:10px; background:repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 10%); }
+.mx-lanes { overflow-y:auto; flex:1; min-height:0; scrollbar-color:#525a69 #1a1e26; }
+.mx-track-row { height:38px; display:grid; grid-template-columns:248px minmax(0,1fr); border-bottom:1px solid #343943; }
+.mx-track-controls { display:flex; align-items:center; gap:8px; padding:0 9px; border-right:1px solid #343943; background:#232832; }
+.mx-eye { border:0; padding:0; background:transparent; color:#abb5c3; cursor:pointer; width:18px; }
+.mx-swatch { width:9px; height:20px; border-radius:2px; }
+.mx-track-name { font-size:12px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+.mx-track-mini { border:1px solid #515968; background:#2d333e; color:#c5ccd6; font-size:10px; min-width:23px; border-radius:3px; cursor:pointer; padding:2px 4px; }
+.mx-track-mini[aria-pressed="true"] { color:#10161e; border-color:#ffab56; background:#ffad57; }
+.mx-track-color { width:20px; height:22px; padding:0; background:transparent; border:0; cursor:pointer; }
+.mx-lane { position:relative; border:0; cursor:pointer; background:repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 10%),#1b2028; overflow:hidden; }
+.mx-lane:hover { background-color:#222a36; }
+.mx-lane-muted { opacity:.36; }
+.mx-note { position:absolute; height:4px; border-radius:2px; box-shadow:0 0 5px currentColor; pointer-events:none; }
+.mx-cursor { position:absolute; z-index:2; top:0; bottom:0; width:2px; background:#ffa052; box-shadow:0 0 9px #ff9844; pointer-events:none; }
+.mx-empty { display:grid; place-items:center; color:#949dab; min-height:118px; font-size:12px; }
+.mx-preview { background:#151820!important; border:1px solid #343b47!important; border-radius:8px!important; min-height:350px; display:flex; flex-direction:column; }
+.mx-preview-head { height:40px; background:#1f232b; display:flex; align-items:center; justify-content:space-between; padding:0 14px; border-bottom:1px solid #343b47; font-size:12px; font-weight:650; }
+.mx-preview-meta { color:#a4afbd; font-size:11px; font-weight:400; }
+.mx-preview-canvas-area { flex:1; min-height:360px; display:flex; align-items:center; justify-content:center; background:#090d15; overflow:hidden; }
+.mx-preview-canvas-area canvas { box-shadow:0 0 30px #0009; }
+.mx-preview-controls { background:#20252d; border-top:1px solid #3b424f; }
+.mx-inspector { background:#1e2229; border:1px solid #353b46; border-radius:7px; overflow-y:auto; min-width:0; max-height:calc(100vh - 140px); position:sticky; top:7px; scrollbar-color:#525a69 #1e2229; }
+.mx-inspector-top { display:flex; align-items:center; height:41px; color:#ff9b48; border-bottom:1px solid #414751; font-size:12px; font-weight:700; padding:0 14px; gap:9px; }
+.mx-panel { padding:13px 14px; border-bottom:1px solid #343a44; }
+.mx-panel h3 { color:#f0f2f6; font-size:12px; font-weight:650; margin:0 0 12px; }
+.mx-field { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:11px 0; color:#b7c0cc; font-size:11px; }
+.mx-field select { width:148px; max-width:58%; border:1px solid #414a57; color:#e1e6f0; background:#262c35; border-radius:5px; padding:6px; font-size:11px; }
+.mx-field input[type="range"] { accent-color:#ff994f; max-width:135px; width:48%; }
+.mx-field input[type="color"] { width:38px; height:23px; padding:0; background:transparent; border:0; }
+.mx-panel-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.mx-panel-actions button,.mx-panel-actions label { font-size:11px; padding:7px 9px; background:#292f38; border:1px solid #414958; color:#c5d0df; border-radius:5px; cursor:pointer; }
+.mx-panel-actions button:hover,.mx-panel-actions label:hover { background:#343c48; }
+.mx-panel-muted { color:#8993a2; font-size:10px; line-height:1.5; }
+.mx-info { color:#9fa9ba; font-size:11px; padding:8px 14px; background:#1c2026; }
+.mx-warning { color:#ffb773; background:#3c291e; border:1px solid #7d4d2c; border-radius:5px; padding:10px; font-size:12px; }
+.mx-shell .glass-card { box-shadow:none; }
+.mx-global-tools { position:fixed; z-index:65; top:4px; right:14px; display:flex; gap:5px; }
+.mx-global-tools button { width:34px; height:32px; border-radius:5px; background:#292e36; color:#c7ccd6; box-shadow:none; }
+.mx-shell .mx-preview-controls button { flex-shrink:0; }
+@media(max-width:1130px){.mx-workspace{grid-template-columns:minmax(0,1fr) 278px}.mx-track-row,.mx-timeline-head{grid-template-columns:205px minmax(0,1fr)}.mx-toolbar{gap:5px}.mx-btn{padding:0 9px}}
+@media(max-width:840px){.mx-workspace{grid-template-columns:minmax(0,1fr)}.mx-inspector{position:static;max-height:none}.mx-timeline{max-height:240px}.mx-topline{gap:10px}.mx-menu summary{padding:8px 6px}.mx-head-meta{display:none}.mx-preview-canvas-area{min-height:330px}}
+@media(max-width:520px){.mx-topline{padding:0 9px;gap:8px}.mx-brand{font-size:13px}.mx-brand-mark{width:22px;height:22px}.mx-menu{gap:0}.mx-menu summary{font-size:10px;padding:7px 4px}.mx-toolbar{padding:8px}.mx-clock{min-width:84px;font-size:11px}.mx-timeline-head,.mx-track-row{grid-template-columns:145px minmax(0,1fr)}.mx-track-controls{gap:4px;padding:0 5px}.mx-track-name{font-size:10px}.mx-track-color{display:none}.mx-preview-canvas-area{min-height:280px}.mx-tab{font-size:11px;padding:0 10px}}
+
+/* MELORIX viewport workspace FIX: scroll only inside inspector and MIDI lanes.
+   Never grow the document beyond its visible desktop/window height. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { width:100%; height:100%; min-height:0; overflow:hidden; overscroll-behavior:none; }
+.mx-root { height:100dvh; min-height:0; overflow:hidden; }
+.mx-shell { height:100dvh; min-height:0; max-height:100dvh; overflow:hidden; }
+.mx-topline { flex:0 0 43px; min-height:0; }
+.mx-toolbar { flex:0 0 62px; min-height:0; flex-wrap:nowrap; white-space:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+.mx-toolbar::-webkit-scrollbar { display:none; }
+.mx-workspace { flex:1 1 0%; min-height:0; height:0; overflow:hidden; }
+.mx-stage { min-height:0; height:100%; overflow:hidden; }
+.mx-tabs { flex:0 0 40px; min-height:0; }
+.mx-timeline { flex:0 0 clamp(105px, 23dvh, 190px); min-height:0; max-height:none; overflow:hidden; }
+.mx-timeline-head { flex:0 0 29px; }
+.mx-lanes { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.mx-preview { flex:1 1 0%; height:0; min-height:0; overflow:hidden; }
+.mx-preview-head { flex:0 0 40px; min-height:0; }
+.mx-preview-canvas-area { flex:1 1 0%; min-height:0; min-width:0; height:0; overflow:hidden; }
+.mx-preview-canvas-area canvas { flex:none; display:block; max-width:100%; max-height:100%; }
+.mx-preview-progress { flex:0 0 5px; }
+.mx-transport { flex:0 0 56px; min-height:0; overflow:visible; padding-top:7px; padding-bottom:7px; }
+.mx-inspector { position:relative; top:auto; height:100%; min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain; }
+.mx-error { flex:0 0 auto; }
+.mx-fullscreen .mx-workspace { padding:0; grid-template-columns:minmax(0,1fr); }
+.mx-fullscreen .mx-stage { gap:0; }
+.mx-fullscreen .mx-preview { border:0!important; border-radius:0!important; }
+.mx-fullscreen .mx-preview-canvas-area { min-height:0; }
+@media(max-width:840px){
+  /* Narrow displays keep the editor in one screen: inspector opens as a drawer. */
+  .mx-workspace { grid-template-columns:minmax(0,1fr); }
+  .mx-inspector { position:fixed; z-index:70; top:0; right:0; bottom:0; height:100dvh; width:min(340px,88vw); max-height:100dvh; box-shadow:-12px 0 28px #0009; transform:translateX(103%); transition:transform .2s ease; }
+  .mx-inspector-open .mx-inspector { transform:translateX(0); }
+  .mx-inspector-trigger { display:inline-flex!important; }
+}
+@media(min-width:841px){ .mx-inspector-trigger { display:none!important; } }
+@media(max-height:690px){
+  .mx-toolbar { flex-basis:52px; padding-top:6px; padding-bottom:6px; }
+  .mx-timeline { flex-basis:clamp(90px, 19dvh, 130px); }
+  .mx-preview-head { flex-basis:34px; }
+  .mx-transport { flex-basis:49px; padding-top:3px; padding-bottom:3px; }
+}
+@media(max-height:490px){
+  .mx-topline { flex-basis:34px; }
+  .mx-toolbar { flex-basis:43px; }
+  .mx-timeline { flex-basis:72px; }
+  .mx-tabs { flex-basis:34px; }
+  .mx-preview-head { flex-basis:28px; }
+  .mx-transport { flex-basis:44px; }
+}
+
+/* Responsive properties drawer, without creating a second page scroll. */
+.mx-inspector-backdrop { display:none; }
+.mx-inspector-close { display:none; margin-left:8px; min-width:26px; min-height:26px; }
+@media(max-width:840px){
+  .mx-inspector-backdrop { display:block; position:fixed; inset:0; z-index:69; background:rgba(0,0,0,.48); }
+  .mx-inspector-close { display:inline-grid; place-items:center; }
+  .mx-inspector { scrollbar-width:thin; }
+}
+@media(max-height:490px){
+  .mx-preview-canvas-area { min-height:0; }
+  .mx-preview-head { font-size:11px; }
+}
+
+/* Prevent the 44px transport button from being clipped by the fixed toolbar. */
+.mx-toolbar { align-items:center; padding:5px 12px; }
+@media(max-height:690px){
+  .mx-btn-play { height:38px; width:38px; }
+  .mx-toolbar { padding:4px 10px; }
+}
+@media(max-height:490px){
+  .mx-btn { min-height:30px; }
+  .mx-btn-play { height:34px; width:34px; }
+  .mx-toolbar { padding:3px 8px; }
+}
+
+/* Focused editor (Cubase-like): menu always visible, optional panels only on request. */
+.mx-topline { position:relative; z-index:85; }
+.mx-menu { min-width:0; align-items:center; gap:1px; }
+.mx-menu-pop { z-index:100; min-width:230px; max-height:min(65dvh,460px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.mx-menu-pop button:disabled, .mx-menu-pop label:has(input:disabled) { opacity:.4; pointer-events:none; }
+.mx-menu-caption { font-size:10px; color:#9ba8ba; border-top:1px solid #414958; padding:8px 10px 2px; }
+.mx-workspace:not(.mx-inspector-open) { grid-template-columns:minmax(0,1fr); }
+.mx-workspace:not(.mx-inspector-open) .mx-stage { width:100%; }
+.mx-stage > .mx-preview { flex:1 1 0%; }
+@media(min-width:841px) {
+  .mx-workspace.mx-inspector-open { grid-template-columns:minmax(0,1fr) 323px; }
+}
+@media(max-width:840px) {
+  .mx-workspace.mx-inspector-open { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:700px) {
+  .mx-topline { gap:5px; padding:0 6px; }
+  .mx-brand { gap:4px; font-size:12px; }
+  .mx-brand-mark { width:21px; height:21px; }
+  .mx-menu summary { padding:7px 5px; font-size:10px; }
+  .mx-menu-pop { left:auto; right:0; }
+  .mx-topline .mx-head-meta { display:none; }
+}
+
+/* MELORIX workstation: actual track tools | correctly sized canvas | settings tools.
+   The Piano preview keeps its true 16:9 / 9:16 aspect ratio, without a fake header. */
+.mx-workspace,
+.mx-workspace.mx-tracks-open,
+.mx-workspace.mx-inspector-open,
+.mx-workspace.mx-tracks-open.mx-inspector-open {
+  grid-template-columns:minmax(0,1fr);
+  gap:6px;
+  padding:6px;
+}
+@media (min-width:1001px) {
+  .mx-workspace.mx-tracks-open { grid-template-columns:224px minmax(0,1fr); }
+  .mx-workspace.mx-inspector-open { grid-template-columns:minmax(0,1fr) 290px; }
+  .mx-workspace.mx-tracks-open.mx-inspector-open { grid-template-columns:224px minmax(0,1fr) 290px; }
+}
+.mx-stage { min-width:0; min-height:0; width:100%; }
+.mx-stage > .mx-preview { min-height:0; border-radius:7px!important; }
+.mx-preview-canvas-area { background:#0b111b; height:0; min-height:0; }
+.mx-preview-canvas-area canvas { box-shadow:none; }
+.mx-track-sidebar {
+  min-width:0; min-height:0; height:100%;
+  display:flex; flex-direction:column;
+  overflow:hidden; background:#1e2229;
+  border:1px solid #353b46; border-radius:7px;
+}
+.mx-track-sidebar-title { flex:0 0 40px; min-height:0; white-space:nowrap; }
+.mx-track-sidebar-title .mx-track-side-count {
+  margin-left:auto; color:#91a2b5; font-size:11px; font-weight:450;
+}
+.mx-side-close {
+  margin-left:4px; border:1px solid #39434f;
+  color:#b6c3d3; background:#29313b; cursor:pointer;
+  height:25px; width:25px; flex:none; border-radius:4px;
+}
+.mx-side-close:hover { color:#fff; background:#3b4756; }
+.mx-track-sidebar-actions { flex:0 0 auto; display:flex; gap:7px; padding:9px 10px; border-bottom:1px solid #343b46; }
+.mx-track-sidebar-actions button,.mx-track-side-footer button {
+  background:#29313b; color:#d1d9e3; font-size:11px;
+  border:1px solid #455163; border-radius:5px; cursor:pointer; padding:7px 8px;
+}
+.mx-track-sidebar-actions button:hover,.mx-track-side-footer button:hover { background:#384453; }
+.mx-track-sidebar-actions button:disabled { opacity:.4; pointer-events:none; }
+.mx-track-sidebar-list { min-height:0; flex:1 1 auto; overflow-y:auto; scrollbar-width:thin; overscroll-behavior:contain; }
+.mx-track-sidebar-empty { font-size:12px; color:#94a0ae; padding:13px; line-height:1.6; }
+.mx-track-side-item { padding:10px 9px 12px; border-bottom:1px solid #363d47; }
+.mx-track-side-item-muted { opacity:.48; }
+.mx-track-side-top { display:flex; gap:6px; align-items:center; }
+.mx-track-side-top .mx-track-name { font-size:11px; color:#ecf1f8; }
+.mx-track-side-top .mx-swatch { width:5px; height:19px; flex:none; }
+.mx-track-side-top .mx-eye { flex:0 0 16px; }
+.mx-track-side-sub {
+  margin-top:8px; display:flex; align-items:center;
+  justify-content:space-between; gap:6px;
+  font-size:10px; color:#a3b0be;
+}
+.mx-track-side-sub span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.mx-track-side-sub input[type=color] {
+  width:23px; height:22px; border:0; background:transparent;
+  padding:0; cursor:pointer; flex:none;
+}
+.mx-track-side-minimap {
+  margin-top:9px; height:22px; width:100%; position:relative;
+  overflow:hidden; border-radius:3px; border:1px solid #414a58;
+  background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 12.5%),#151a22;
+}
+.mx-track-side-mini-note { position:absolute; top:8px; height:4px; min-width:2px; border-radius:3px; opacity:.9; }
+.mx-track-side-footer {
+  flex:0 0 auto; padding:9px; display:flex; gap:7px; border-top:1px solid #343b46;
+}
+.mx-inspector { height:100%; min-height:0; max-height:none; }
+.mx-inspector .mx-side-close { margin-left:8px; }
+.mx-preview-head { display:none; }
+/* Sliding panels on narrow screens; initially closed, never squeeze the piano. */
+@media (max-width:1000px) {
+  .mx-workspace,
+  .mx-workspace.mx-tracks-open,
+  .mx-workspace.mx-inspector-open,
+  .mx-workspace.mx-tracks-open.mx-inspector-open { grid-template-columns:minmax(0,1fr); }
+  .mx-track-sidebar,.mx-inspector {
+    position:fixed; z-index:70; top:0; bottom:0; max-height:100dvh;
+    height:100dvh; width:min(335px,90vw); border-radius:0;
+    box-shadow:0 0 35px #000a;
+  }
+  .mx-track-sidebar { left:0; }
+  .mx-inspector { right:0; transform:none; }
+  .mx-inspector-backdrop { display:block; position:fixed; inset:0; z-index:69; background:#0009; }
+}
+@media (max-height:580px) {
+  .mx-track-sidebar-actions { padding:5px 8px; }
+  .mx-track-side-item { padding:6px 8px; }
+  .mx-transport { flex-basis:46px; }
+}
+
+/* Fullscreen is preview-only irrespective of remembered sidebar visibility. */
+.mx-fullscreen .mx-workspace,
+.mx-fullscreen .mx-workspace.mx-tracks-open,
+.mx-fullscreen .mx-workspace.mx-inspector-open,
+.mx-fullscreen .mx-workspace.mx-tracks-open.mx-inspector-open {
+  grid-template-columns:minmax(0,1fr);
+  padding:0;
+}
+.mx-fullscreen .mx-preview { border:0!important; border-radius:0!important; }
+
+/* Instrument library Phase 1 — UI scaffolding only; no sound engine/track mutations. */
+.mx-track-sidebar-title { gap:6px; padding:0 9px; }
+.mx-track-sidebar-title .mx-track-side-count { margin-left:auto; }
+.mx-track-add-btn {
+ flex:0 0 24px; height:25px; width:24px; border-radius:4px;
+ border:1px solid #665037; background:#463426; color:#ffb875;
+ cursor:pointer; display:grid; place-items:center; font-size:11px;
+}
+.mx-track-add-btn:hover,.mx-track-add-btn[aria-expanded="true"] { background:#68432d; color:#ffe4c2; }
+.mx-track-sidebar-title .mx-side-close { margin-left:0; }
+.mx-track-ui-preview,.mx-track-instrument-preview {
+ font-size:10px; line-height:1.5; color:#b8c6d5; background:#28313d;
+ border:1px solid #4a5665; border-radius:5px; padding:8px; margin:7px 9px;
+}
+.mx-track-ui-preview-title { font-weight:700; color:#ffb875; margin-bottom:3px; }
+.mx-track-ui-preview p,.mx-track-instrument-preview p { margin:3px 0; }
+.mx-track-ui-preview button {
+ border:1px solid #526175; color:#cbd6e3; background:#303d4b; cursor:pointer;
+ border-radius:4px; padding:3px 9px; margin-top:4px; font-size:10px;
+}
+.mx-track-instrument-trigger {
+ min-width:0; flex:1 1 auto; display:flex; align-items:center; gap:5px;
+ border:1px solid transparent; background:transparent; border-radius:4px; padding:3px 2px;
+ color:#a3b0be; font-size:10px; cursor:pointer; text-align:left;
+}
+.mx-track-instrument-trigger:hover,.mx-track-instrument-trigger[aria-expanded="true"] {
+ color:#e2eaf4; background:#313b47; border-color:#465366;
+}
+.mx-track-instrument-trigger span {
+ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1 1 auto;
+}
+.mx-track-instrument-trigger i { flex:0 0 auto; font-size:9px; transition:transform .16s ease; }
+.mx-track-instrument-trigger[aria-expanded="true"] i { transform:rotate(180deg); }
+.mx-track-instrument-preview { margin:5px 0 0; }
+.mx-track-instrument-preview > div { color:#ffc389; font-weight:600; }
+
+/* Phase 2: real track creation and per-track preset selector, compact. */
+.mx-track-add-btn:disabled,.mx-track-instrument-trigger:disabled{opacity:.4;cursor:default}
+.mx-track-add-form label,.mx-track-instrument-preview label{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:10px;color:#bccbdb;margin-top:7px}
+.mx-track-add-form input[type=text],.mx-track-add-form select,.mx-track-instrument-preview select{
+ display:block;width:100%;min-width:0;border:1px solid #586779;border-radius:4px;
+ background:#1c2631;color:#e1ebf6;font-size:11px;padding:6px 7px;
+}
+.mx-track-form-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mx-track-form-actions button{font-size:10px;padding:5px 8px}
+.mx-track-form-actions button[type=submit]{background:#734a30;color:#fff1dc;border-color:#aa7045}
+.mx-track-ui-preview p,.mx-track-instrument-preview p{color:#aebdcc;font-size:10px;margin-top:6px}
+
+/* Personal WAV bank: easy touch-friendly import on tablets, no extra dock row. */
+.mx-track-add-form input[type=file] {
+ display:block;max-width:100%;font-size:10px;color:#d6dfed;
+}
+.mx-track-add-form input[type=file]::file-selector-button {
+ border:1px solid #586779;background:#2e3b48;color:#e5edf5;
+ border-radius:4px;margin-right:7px;padding:6px;cursor:pointer;
+}
+.mx-instrument-import-error {color:#ffc1a8!important;background:#522d2a;padding:5px 7px;border-radius:4px}
+
+/* Kontakt-compatible multi-sample importer; compact overlay for iPad. */
+.mx-kontakt-form{max-height:min(70dvh,520px);overflow:auto;overscroll-behavior:contain}
+.mx-kontakt-good{color:#8bdeb4!important}
+.mx-kontakt-notice{background:#1e3442;border-left:2px solid #e2a165;padding:6px}
+.mx-kontakt-mappings{max-height:175px;overflow:auto;border:1px solid #465468;border-radius:5px;padding:4px}
+.mx-kontakt-mappings label{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:4px;margin:3px 0}
+.mx-kontakt-mappings label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mx-kontakt-mappings label select{flex:0 0 78px;width:78px}
+
+/* Central instrument editor: all instrument workflows share one wide dialog.
+   The MIDI track sidebar remains navigation-only. */
+.mx-editor-overlay {
+ position:fixed;inset:0;z-index:2000;background:rgba(3,8,15,.78);
+ display:flex;align-items:center;justify-content:center;padding:16px;
+ backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.mx-editor-dialog {
+ width:min(640px,100%);max-height:min(88dvh,850px);min-width:0;
+ display:flex;flex-direction:column;overflow:hidden;
+ background:#202935;color:#e7edf7;
+ border:1px solid #556374;border-radius:12px;
+ box-shadow:0 22px 80px #000b;outline:none;
+}
+.mx-editor-dialog-header {
+ flex:none;display:flex;align-items:flex-start;justify-content:space-between;
+ gap:14px;padding:18px 20px 14px;border-bottom:1px solid #3c4757;
+ background:#252f3c;
+}
+.mx-editor-dialog-eyebrow {
+ display:block;color:#b8c8dc;font-size:10px;font-weight:600;
+ letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px;
+}
+.mx-editor-dialog-header h2 {
+ margin:0;color:#ffbb7b;font-size:19px;line-height:1.3;font-weight:700;
+}
+.mx-editor-dialog-close {
+ flex:none;width:31px;height:31px;border:1px solid #526074;
+ border-radius:6px;background:#303b4a;color:#e1e9f5;cursor:pointer;
+}
+.mx-editor-dialog-close:hover:not(:disabled){background:#48596e}
+.mx-editor-dialog-close:disabled{opacity:.5;cursor:wait}
+.mx-editor-dialog-body {
+ min-height:0;flex:1;overflow:auto;padding:16px 20px 20px;overscroll-behavior:contain;
+}
+.mx-editor-dialog .mx-track-ui-preview {
+ width:100%;padding:0;margin:0;background:transparent;border:0;
+ color:#d2dfed;font-size:12px;
+}
+.mx-editor-dialog .mx-track-ui-preview-title {
+ font-size:12px;margin-bottom:15px;color:#c7d5e5;
+}
+.mx-editor-dialog .mx-track-add-form label {
+ font-size:12px;line-height:1.45;gap:7px;margin-top:14px;color:#d6e1ef;
+}
+.mx-editor-dialog .mx-track-add-form input[type=text],
+.mx-editor-dialog .mx-track-add-form select {
+ font-size:13px;padding:10px 12px;min-height:40px;
+ border-radius:6px;background:#161f2c;
+}
+.mx-editor-dialog .mx-track-ui-preview p {
+ font-size:12px;line-height:1.6;margin:12px 0 0;color:#aebdd0;
+}
+.mx-editor-dialog .mx-track-form-actions {margin-top:20px;gap:10px}
+.mx-editor-dialog .mx-track-form-actions button {
+ font-size:12px;min-height:38px;padding:8px 14px;border-radius:6px;
+}
+.mx-editor-dialog .mx-track-add-form input[type=file] {
+ font-size:12px;padding:10px;border:1px dashed #596a7d;
+ border-radius:7px;width:100%;
+}
+.mx-editor-dialog .mx-kontakt-form {max-height:none;overflow:visible}
+.mx-editor-dialog .mx-kontakt-mappings {max-height:min(28dvh,240px)}
+@media(max-width:600px) {
+ .mx-editor-overlay {padding:9px;align-items:center}
+ .mx-editor-dialog {max-height:calc(100dvh - 18px);border-radius:9px}
+ .mx-editor-dialog-header{padding:13px 14px 11px}
+ .mx-editor-dialog-header h2{font-size:16px}
+ .mx-editor-dialog-body{padding:10px 14px 16px}
+}
+
+/* MIDI output: centered connector shared by MELORIX and local Windows MIDI devices. */
+.mx-midi-bridge-body{font-size:12px;line-height:1.6;color:#c8d6e6}
+.mx-midi-bridge-body p{margin:0 0 13px;line-height:1.65}
+.mx-midi-bridge-body label:not(.mx-midi-bridge-checkbox){
+ display:flex;flex-direction:column;gap:6px;margin:14px 0;color:#d7e2ef;font-weight:600;
+}
+.mx-midi-bridge-body select{
+ width:100%;min-height:40px;min-width:0;padding:9px 11px;
+ background:#161f2c;color:#e7edf7;border:1px solid #617287;border-radius:6px;font-size:12px;
+}
+.mx-midi-bridge-body button{
+ padding:8px 13px;min-height:38px;color:#e5edf7;
+ background:#344150;border:1px solid #627086;border-radius:6px;cursor:pointer;
+}
+.mx-midi-bridge-body button:hover:not(:disabled){background:#465468}
+.mx-midi-bridge-body button:disabled{opacity:.48;cursor:not-allowed}
+.mx-midi-bridge-body .mx-midi-button{background:#825235;border-color:#b67a4b;color:#fff4e5}
+.mx-midi-bridge-test{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px}
+.mx-midi-bridge-test label{min-width:0}
+.mx-midi-bridge-test .mx-midi-button{margin-bottom:14px;white-space:nowrap}
+.mx-midi-bridge-checkbox{
+ display:flex;flex-direction:row;align-items:center;gap:8px;
+ background:#1a2c3b;border:1px solid #3e5366;border-radius:7px;
+ padding:10px;margin:10px 0 15px;font-weight:600;color:#e0eaf6;
+}
+.mx-midi-bridge-checkbox input{flex:none;width:17px;height:17px;accent-color:#e3a46c}
+.mx-midi-bridge-status{
+ background:#17353c;border:1px solid #3e6b70;border-radius:6px;
+ padding:10px 12px;color:#b2e3d4;font-weight:500;
+}
+.mx-midi-bridge-body .mx-track-form-actions{margin-top:12px}
+@media(max-width:580px){
+ .mx-midi-bridge-test{grid-template-columns:1fr 1fr}
+ .mx-midi-bridge-test .mx-midi-button{grid-column:1/-1;margin:0}
+}
+
+/* Stage 2: Kontakt 8 + virtual MIDI route, user-verified on Windows. */
+.mx-kontakt-setup-guide{background:#182533;border:1px solid #46576b;border-radius:9px;padding:13px 15px;margin-bottom:17px}
+.mx-midi-bridge-body .mx-kontakt-setup-head{color:#ffbf86;font-weight:750;font-size:14px;margin-bottom:9px}
+.mx-kontakt-setup-guide ol{margin:0;padding:0 0 0 19px}
+.mx-kontakt-setup-guide li{padding:6px 0 8px;line-height:1.7}
+.mx-kontakt-setup-guide a{color:#8ed8ff;text-decoration:underline}
+.mx-kontakt-setup-guide code,.mx-midi-bridge-body code{color:#ffcd9b;font-size:11px;word-break:break-word}
+.mx-midi-bridge-body .mx-kontakt-setup-note{font-size:11px;color:#aebdcc;margin-top:9px;margin-bottom:0}
+.mx-midi-bridge-body .mx-kontakt-port-warning{border:1px solid #c08b48;background:#44321e;color:#ffdcad;border-radius:7px;padding:9px 11px}
+.mx-kontakt-confirm{display:flex;align-items:start;gap:10px;padding:11px 10px;margin:13px 0;background:#223448;border:1px solid #5c7184;border-radius:7px;color:#e0edf8;line-height:1.5;cursor:pointer}
+.mx-kontakt-confirm input{flex:none;width:17px;height:17px;margin:2px 0 0;accent-color:#52c6b4}
+.mx-kontakt-confirm input:disabled{opacity:.5}
+.mx-midi-bridge-body .mx-kontakt-confirmed{padding:10px;background:#173b37;border:1px solid #498578;border-radius:7px;color:#b7edd9}
+.mx-midi-bridge-body .mx-kontakt-not-yet{color:#b3c6d8;font-size:11px}
+
+/* Kontakt multitrack routing; compact labels in sidebar, editor in center. */
+.mx-kontakt-route-trigger{font-size:10px;font-weight:700;padding:3px 7px;border:1px solid #6b7f91;border-radius:5px;background:#1e3647;color:#a5e5f2;white-space:nowrap;cursor:pointer}
+.mx-kontakt-route-trigger:hover{border-color:#c7a471}
+.mx-kontakt-router-dialog{width:min(740px,100%);max-height:min(88dvh,900px)}
+.mx-kontakt-router-body{font-size:12px;line-height:1.6}
+.mx-kontakt-router-body>p{margin:0 0 15px;color:#c2d3e4}
+.mx-kontakt-router-track{background:#182431;border:1px solid #4b5b6b;border-radius:9px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.mx-kontakt-router-track>strong{grid-column:1/-1;font-size:13px}
+.mx-kontakt-router-track>span{display:none}
+.mx-kontakt-router-track label{font-size:11px;display:flex;flex-direction:column;gap:5px;color:#cad9e7}
+.mx-kontakt-router-track input,.mx-kontakt-router-track select{background:#101b29;border:1px solid #5a6b7d;color:#e9f3ff;border-radius:5px;padding:8px;min-height:36px;min-width:0;width:100%}
+.mx-kontakt-router-track button,.mx-kontakt-router-body>button{background:#72503c;color:#fff4e6;border:1px solid #b7875a;border-radius:5px;min-height:36px;padding:8px 12px;cursor:pointer}
+.mx-kontakt-router-track button:disabled{opacity:.4;cursor:not-allowed}
+.mx-kontakt-router-warning{grid-column:1/-1;margin:0;color:#ffd1a0;background:#503a25;border-radius:5px;padding:5px 8px}
+@media(max-width:650px){.mx-kontakt-router-track{grid-template-columns:1fr}.mx-kontakt-router-track>strong,.mx-kontakt-router-warning{grid-column:1}.mx-kontakt-router-track>span{display:none}}
+
+.mx-kontakt-router-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px;flex-wrap:wrap}
+.mx-kontakt-router-tools label{display:flex;align-items:center;gap:8px;font-size:12px;color:#d8e5f3}
+.mx-kontakt-router-tools select{background:#101b29;color:#e9f3ff;border:1px solid #637689;border-radius:5px;padding:7px;min-height:36px}
+.mx-kontakt-router-tools button{background:#744a30;color:#fce3c1;border:1px solid #aa7955;border-radius:6px;padding:8px 12px;cursor:pointer}
+.mx-kontakt-router-tools button:disabled{opacity:.5;cursor:not-allowed}
+
+
+/* Giai đoạn 4: thu âm Kontakt và soundtrack cho MP4 */
+.mx-kontakt-capture-dialog{width:min(750px,100%);max-height:min(88dvh,920px)}
+.mx-kontakt-capture-body{display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.6}
+.mx-kontakt-capture-body p{margin:0}
+.mx-kontakt-capture-actions{display:flex;flex-wrap:wrap;gap:10px}
+.mx-kontakt-capture-actions button,.mx-kontakt-capture-body>.mx-track-form-actions button{border-radius:7px;padding:10px 14px;background:#375d74;border:1px solid #7cb8d3;color:#effbff;cursor:pointer}
+.mx-kontakt-capture-actions button.mx-kontakt-stop{background:#754532;border-color:#e6ab78}
+.mx-kontakt-capture-actions button:disabled{opacity:.5;cursor:not-allowed}
+.mx-kontakt-capture-note{font-size:12px;background:rgba(221,166,86,.10);border-left:3px solid #e0a857;padding:8px 10px;border-radius:4px}
+.mx-kontakt-capture-upload{display:flex;flex-direction:column;gap:6px}
+.mx-kontakt-capture-upload input{min-width:0;max-width:100%;font-size:12px}
+.mx-kontakt-capture-status{color:#74ddc2}
+.mx-kontakt-audio-preview{display:flex;flex-direction:column;gap:9px;border:1px solid #617b86;border-radius:9px;padding:12px}
+.mx-kontakt-audio-preview audio{width:100%}
+.mx-kontakt-audio-preview a{text-decoration:underline;color:#64c5f0}
+.mx-kontakt-audio-preview button{align-self:start;border:1px solid #9a8d7d;border-radius:5px;padding:7px 10px}
+.mx-kontakt-export-options{display:flex;flex-direction:column;gap:10px;border:1px solid rgba(120,130,145,.45);border-radius:10px;padding:12px;font-size:12px}
+.mx-kontakt-export-select{display:flex;align-items:center;gap:8px}
+.mx-kontakt-export-select input{width:16px;height:16px;flex-shrink:0}
+.mx-kontakt-export-offset{display:flex;flex-direction:column;gap:5px}
+.mx-kontakt-export-offset input{padding:7px;max-width:140px;border:1px solid #7c8795;border-radius:6px;background:transparent;color:inherit}
+.mx-kontakt-export-offset small{font-size:11px;opacity:.8}
+.mx-kontakt-export-options>p{margin:0;opacity:.75}
+.mx-kontakt-export-options>button{padding:9px 12px;border-radius:8px;border:1px solid #7e94ae;text-align:left}
+
+/* Global bundled instrument catalog. It does not rely on browser storage. */
+.mx-global-library{width:min(750px,100%);max-height:min(90dvh,920px)}
+.mx-global-library-body{display:flex;flex-direction:column;gap:13px;font-size:13px;line-height:1.65}
+.mx-global-library-body>p{margin:0}
+.mx-global-library-filter{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mx-global-library-filter label{display:flex;flex-direction:column;gap:5px;flex:1;min-width:180px}
+.mx-global-library-filter select{background:#182638;color:#e9f2fd;padding:8px;border:1px solid #657687;border-radius:6px;min-height:39px}
+.mx-global-library-filter button,.mx-global-library-item-actions button,.mx-global-library-item-actions a{border-radius:6px;border:1px solid #779bb5;padding:8px 12px;color:#effcff;text-decoration:none;background:#2c5063;cursor:pointer}
+.mx-global-library-filter button:disabled,.mx-global-library-item-actions button:disabled{opacity:.4;cursor:not-allowed}
+.mx-global-library-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #485e71;border-radius:9px;padding:13px;background:#192838}
+.mx-global-library-item>div:first-child{display:flex;flex:1;flex-direction:column;gap:3px;min-width:160px}
+.mx-global-library-item strong{font-size:14px;color:#f0f8ff}
+.mx-global-library-item span{font-size:12px;color:#9cc8e7}
+.mx-global-library-item p{margin:0;font-size:12px;color:#b9cedf}
+.mx-global-library-item-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mx-global-library-note{padding:10px;border-left:3px solid #b28b5e;background:rgba(126,138,148,.12);border-radius:5px;font-size:12px}
+.mx-global-library-empty{padding:18px 12px;background:#253343;border:1px dashed #7892a6;border-radius:7px}
